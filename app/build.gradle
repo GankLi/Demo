@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.jetbrainsKotlinAndroid)
 }
 
 android {
@@ -14,17 +15,29 @@ android {
         versionName "1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        externalNativeBuild {
+            cmake {
+                cmake {
+                    abiFilters.addAll( 'arm64-v8a' )
+                    arguments '-DANDROID_TOOLCHAIN=clang', '-DANDROID_STL=c++_static', '-DVKB_VALIDATION_LAYERS=OFF'
+                }
+            }
+        }
+        shaders {
+            glslcArgs.addAll(['-c'])
+        }
     }
 
+    buildFeatures {
+        prefab true
+        shaders true
+    }
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
-    }
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
     }
     externalNativeBuild {
         cmake {
@@ -38,10 +51,8 @@ android {
 }
 
 dependencies {
-
     implementation libs.appcompat
-    implementation libs.material
-    implementation libs.constraintlayout
+    implementation libs.androidx.games.gameactivity
     testImplementation libs.junit
     androidTestImplementation libs.ext.junit
     androidTestImplementation libs.espresso.core
