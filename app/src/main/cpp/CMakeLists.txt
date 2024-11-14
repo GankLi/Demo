@@ -9,7 +9,7 @@ cmake_minimum_required(VERSION 3.22.1)
 # Since this is the top level CMakeLists.txt, the project name is also accessible
 # with ${CMAKE_PROJECT_NAME} (both CMake variables are in-sync within the top level
 # build script scope).
-project("vulkandemo")
+project("SoftRender")
 
 # Include the GameActivity static lib to the project.
 find_package(game-activity REQUIRED CONFIG)
@@ -25,11 +25,12 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall")
 add_definitions(-DVK_USE_PLATFORM_ANDROID_KHR=1)
 
 add_library(${PROJECT_NAME} SHARED
-        main.cpp)
+        main.cpp
+        SoftEngine.cpp
+)
 
 # add lib dependencies
 target_link_libraries(${PROJECT_NAME} PUBLIC
-        vulkan
         game-activity::game-activity_static
         android
         log)

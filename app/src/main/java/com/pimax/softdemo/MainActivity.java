@@ -1,4 +1,4 @@
-package com.pimax.vulkandemo;
+package com.pimax.softdemo;
 
 import com.google.androidgamesdk.GameActivity;
 
@@ -7,9 +7,9 @@ import android.view.View;
 
 public class MainActivity extends GameActivity {
 
-    // Used to load the 'vulkandemo' library on application startup.
+    // Used to load the 'SoftRender' library on application startup.
     static {
-        System.loadLibrary("vulkandemo");
+        System.loadLibrary("SoftRender");
     }
 
 

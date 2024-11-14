@@ -1,4 +1,4 @@
-package com.pimax.vulkandemo;
+package com.pimax.softdemo;
 
 import org.junit.Test;
 

@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace 'com.pimax.vulkandemo'
+    namespace 'com.pimax.softdemo'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.pimax.vulkandemo"
+        applicationId "com.pimax.softdemo"
         minSdk 29
         targetSdk 34
         versionCode 1
