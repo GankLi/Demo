@@ -18,12 +18,14 @@
 #include <android/native_window_jni.h>
 #include <game-activity/native_app_glue/android_native_app_glue.h>
 #include <iostream>
-#include "SoftEngine.hpp"
-#include "utils/log/LogUtil.h"
+#include "application/Application.hpp"
+#include "inc/log/LogUtil.h"
+#include "gpu/GPU.hpp"
 
 struct RenderEngine {
-    struct android_app *app;
-    SoftEngine *app_backend;
+    struct android_app *app{};
+    GPU *gpu{};
+    Application *app_backend{};
     bool canRender = false;
 };
 
@@ -36,6 +38,7 @@ static void HandleCmd(struct android_app *app, int32_t cmd) {
     switch (cmd) {
         case APP_CMD_START:
             if (engine->app->window != nullptr) {
+                engine->gpu->initSurface(ANativeWindow_getWidth(app->window), ANativeWindow_getHeight(app->window));
                 engine->app_backend->reset(app->window, app->activity->assetManager);
                 engine->app_backend->initSoftRender();
                 engine->canRender = true;
@@ -46,6 +49,7 @@ static void HandleCmd(struct android_app *app, int32_t cmd) {
             if (engine->app->window != nullptr) {
                 LOGI("Setting a new surface");
                 engine->app_backend->reset(app->window, app->activity->assetManager);
+                engine->gpu->initSurface(ANativeWindow_getWidth(app->window), ANativeWindow_getHeight(app->window));
                 if (!engine->app_backend->isInitialed()) {
                     LOGI("Starting application");
                     engine->app_backend->initSoftRender();
@@ -71,10 +75,11 @@ static void HandleCmd(struct android_app *app, int32_t cmd) {
  * not use/process any input events, return false for all input events so system
  * can still process them.
  */
-extern "C" bool SoftRenderKeyEventFilter(const GameActivityKeyEvent *event) {
+extern "C" bool SoftRenderKeyEventFilter(const GameActivityKeyEvent *) {
     return false;
 }
-extern "C" bool SoftRenderMotionEventFilter(const GameActivityMotionEvent *event) {
+
+extern "C" bool SoftRenderMotionEventFilter(const GameActivityMotionEvent *) {
     return false;
 }
 
@@ -98,6 +103,23 @@ static void HandleInputEvents(struct android_app *app) {
     android_app_clear_motion_events(inputBuf);
 }
 
+void render(struct android_app *app) {
+    auto *engine = (RenderEngine *)app->userData;
+    engine->gpu->clear();
+
+    for (uint32_t i = 0; i < engine->app_backend->getMWindowWidth(); ++i) {
+    	sgl->drawPoint(i, 500, RGBA(255, 255, 255));
+    }
+
+//    for (uint32_t i = 0; i < engine->app_backend->getMWindowWidth(); ++i) {
+//        for (uint32_t j = 0; j < engine->app_backend->getMWindowHeight(); ++j) {
+//            uint32_t v = std::rand() % 255;
+//            RGBA color(v, v, v, v);
+//            engine->gpu->drawPoint(i, j, color);
+//        }
+//    }
+}
+
 /*
  * Entry point required by the Android Glue library.
  * This can also be achieved more verbosely by manually declaring JNI functions
@@ -105,10 +127,11 @@ static void HandleInputEvents(struct android_app *app) {
  */
 void android_main(struct android_app *state) {
     RenderEngine engine{};
-    SoftEngine softBackend{};
+    Application softBackend{};
 
     engine.app = state;
     engine.app_backend = &softBackend;
+    engine.gpu = sgl;
     state->userData = &engine;
     state->onAppCmd = HandleCmd;
 
@@ -131,7 +154,8 @@ void android_main(struct android_app *state) {
         HandleInputEvents(state);
 
         if (engine.canRender) {
-            engine.app_backend->render();
+            render(state);
+            engine.app_backend->show(engine.gpu->getMFrameBuffer()->mColorBuffer, 0, 0, static_cast<int32_t>(engine.gpu->getMFrameBuffer()->mWidth), static_cast<int32_t>(engine.gpu->getMFrameBuffer()->mHeight));
         }
     }
 }

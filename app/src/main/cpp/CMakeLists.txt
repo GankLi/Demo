@@ -26,11 +26,19 @@ add_definitions(-DVK_USE_PLATFORM_ANDROID_KHR=1)
 
 add_library(${PROJECT_NAME} SHARED
         main.cpp
-        SoftEngine.cpp
 )
+
+add_subdirectory(application)
+add_subdirectory(gpu)
 
 # add lib dependencies
 target_link_libraries(${PROJECT_NAME} PUBLIC
-        game-activity::game-activity_static
-        android
-        log)
+#
+# Android
+#
+        game-activity::game-activity_static android log
+#
+# App
+#
+        applicationLib gpuLib
+)
